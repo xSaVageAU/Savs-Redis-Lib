@@ -26,7 +26,11 @@ public class RedisManager {
     private static StatefulRedisPubSubConnection<String, String> pubSubConnection;
     private static final Gson gson = new Gson();
 
-    private static final ScheduledExecutorService scheduler = Executors.newSingleThreadScheduledExecutor();
+    private static final ScheduledExecutorService scheduler = Executors.newSingleThreadScheduledExecutor(r -> {
+        Thread t = new Thread(r, "SavsRedis-Scheduler");
+        t.setDaemon(true);
+        return t;
+    });
     private static final Map<String, BiConsumer<String, String>> listeners = new ConcurrentHashMap<>();
 
     private static int retryAttempt = 0;
@@ -165,12 +169,27 @@ public class RedisManager {
         }
     }
     
+    public static java.util.Set<String> getSetMembers(String key) {
+        if (isConnected()) {
+            return connection.sync().smembers(key);
+        }
+        return java.util.Collections.emptySet();
+    }
+    
+    public static void forceReconnect() {
+        scheduleReconnect();
+    }
+
     public static StatefulRedisConnection<String, String> getConnection() {
         return connection;
     }
 
     public static void shutdown() {
-        redisClient.shutdown();
+        isExpectedDisconnect = true; // Prevent retry loop
+        if (redisClient != null) {
+            // Force shutdown with 100ms quiet period, 2s timeout
+            redisClient.shutdown(Duration.ofMillis(100), Duration.ofSeconds(2));
+        }
         scheduler.shutdownNow();
     }
 }

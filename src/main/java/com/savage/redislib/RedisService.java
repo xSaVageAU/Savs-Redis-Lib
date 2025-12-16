@@ -74,4 +74,32 @@ public class RedisService {
     public StatefulRedisConnection<String, String> getRawConnection() {
         return RedisManager.getConnection();
     }
+    
+    /**
+     * Get all members of a Set (blockingly).
+     * @param key The key.
+     * @return Set of strings or empty set.
+     */
+    public java.util.Set<String> getSetMembers(String key) {
+        return RedisManager.getSetMembers(key);
+    }
+    
+    /**
+     * Helper to retrieve a single map value from a Hash (HGET).
+     */
+    public String getHashValue(String key, String field) {
+        if (!isReady()) return null;
+        try {
+            return RedisManager.getConnection().sync().hget(key, field);
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    /**
+     * Force a reconnection attempt (Admin usage).
+     */
+    public void forceReconnect() {
+        RedisManager.forceReconnect();
+    }
 }
