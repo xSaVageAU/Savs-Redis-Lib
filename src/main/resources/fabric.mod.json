@@ -1,0 +1,25 @@
+{
+	"schemaVersion": 1,
+	"id": "savs-redis-lib",
+	"version": "${version}",
+	"name": "Savs Redis Lib",
+	"description": "Central Redis Library for Savs Ecosystem.",
+	"authors": [
+		"Savs"
+	],
+	"contact": {},
+	"license": "CC0-1.0",
+	"icon": "assets/savs-redis-lib/icon.png",
+	"environment": "*",
+	"entrypoints": {
+		"main": [
+			"com.savage.redislib.SavsRedisLib"
+		]
+	},
+	"depends": {
+		"fabricloader": ">=0.14.0",
+		"minecraft": ">=1.16",
+		"java": ">=17",
+		"fabric-api": "*"
+	}
+}
